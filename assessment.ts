@@ -11,7 +11,7 @@
  *   2) Run:          npx ts-node assessment.ts
  */
 
-import fetch, { Response } from "node-fetch";
+import fetch, { Response, RequestInit as NodeFetchRequestInit } from "node-fetch";
 
 // ---------- Config ----------
 const BASE_URL = "https://assessment.ksensetech.com/api";
@@ -57,15 +57,17 @@ function getRetryDelay(attempt: number) {
   return BASE_DELAY_MS * Math.pow(2, attempt) + jitter; // exp backoff + jitter
 }
 
-async function safeFetch(url: string, init?: RequestInit, attempt = 0): Promise<Response> {
-  const res = await fetch(url, {
+async function safeFetch(url: string, init?: NodeFetchRequestInit, attempt = 0): Promise<Response> {
+  const requestInit: NodeFetchRequestInit = {
     ...init,
     headers: {
-      ...(init?.headers || {}),
+      ...(init?.headers as Record<string, string> || {}),
       "x-api-key": API_KEY,
       "Content-Type": "application/json",
     },
-  });
+  };
+  
+  const res = await fetch(url, requestInit);
 
   if ([429, 500, 503].includes(res.status)) {
     if (attempt < MAX_RETRIES) {
@@ -151,7 +153,7 @@ function totalRiskScore(p: Patient) {
   const tp = scoreTemp(p.temperature);
   const ag = scoreAge(p.age);
   const total = bp.score + tp.score + ag.score;
-  const hasDataIssue = !bp.valid or !tp.valid or !ag.valid;
+  const hasDataIssue = !bp.valid || !tp.valid || !ag.valid;
   return { total, hasDataIssue, numericTemp: tp.numericTemp };
 }
 
