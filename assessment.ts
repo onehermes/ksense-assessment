@@ -126,7 +126,7 @@ function scoreBP(bp: unknown): { score: number; valid: boolean } {
 
   const diaScore =
     dia >= 90 ? 4 :
-    dia >= 80 ? 3 :
+    dia > 80 ? 3 :
     1;
 
   return { score: Math.max(sysScore, diaScore), valid: true };
@@ -198,6 +198,7 @@ function buildAlerts(patients: Patient[]) {
     if (!id) continue;
 
     const { total, hasDataIssue, numericTemp } = totalRiskScore(p);
+
 
     if (total >= 4) high_risk_patients.push(id);
     if (numericTemp !== null && numericTemp >= 99.6) fever_patients.push(id);
