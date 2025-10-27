@@ -100,7 +100,8 @@ function parseBloodPressure(bp: unknown): { sys: number; dia: number } | null {
   const [sStr, dStr] = parts;
   const sNum = Number(sStr);
   const dNum = Number(dStr);
-  if (!Number.isFinite(sNum) || !Number.isFinite(dNum)) return null;
+  // Both systolic and diastolic must be valid numbers
+  if (!Number.isFinite(sNum) || !Number.isFinite(dNum) || sStr.trim() === "" || dStr.trim() === "") return null;
   return { sys: sNum, dia: dNum };
 }
 
@@ -144,8 +145,9 @@ function scoreTemp(temp: unknown): { score: number; valid: boolean; numericTemp:
 function scoreAge(age: unknown): { score: number; valid: boolean } {
   const a = parseAge(age);
   if (a === null) return { score: 0, valid: false };
-  if (a > 65) return { score: 2, valid: true };
-  return { score: 1, valid: true };
+  if (a < 40) return { score: 1, valid: true };
+  if (a <= 65) return { score: 1, valid: true };
+  return { score: 2, valid: true };
 }
 
 function totalRiskScore(p: Patient) {
@@ -199,8 +201,7 @@ function buildAlerts(patients: Patient[]) {
 
     const { total, hasDataIssue, numericTemp } = totalRiskScore(p);
 
-
-    if (total >= 4) high_risk_patients.push(id);
+    if (total >= 4 && !hasDataIssue) high_risk_patients.push(id);
     if (numericTemp !== null && numericTemp >= 99.6) fever_patients.push(id);
     if (hasDataIssue) data_quality_issues.push(id);
   }
